@@ -1,4 +1,4 @@
-"""Check shared files, stage approved ones and build the asset hub site.
+"""Check shared files, stage approved ones and build the asset library site.
 
 Everything that comes from an issue (text, attachments) is untrusted data. This script only reads it,
 never executes it, and the jobs that run it have no write access to the repository.
@@ -143,7 +143,8 @@ def safe_members(data):
 def run_plugin(plugin, python, command, path):
     """Run one read-only plugin command. Returns (report or None, short reason when it failed)."""
     plugin, path = Path(plugin).resolve(), Path(path).resolve()   # the plugin runs in its own folder
-    result = subprocess.run([python, '-B', str(plugin / 'scripts/qianxing.py'), 'native', command, str(path)],
+    args = [command] if command == 'inspect' else ['native', command]
+    result = subprocess.run([python, '-B', str(plugin / 'scripts/qianxing.py'), *args, str(path)],
                             capture_output=True, text=True, timeout=300, cwd=plugin)
     # audit exits 2 when it finds issues but still prints its full report; that is a result, not a crash
     if result.returncode in (0, 2):
@@ -165,15 +166,15 @@ def inspect_native(plugin, python, name, content, work):
     if reason:
         row['reason'] = reason          # report.json only, for maintainers
     if data:
-        graphs = data.get('graphs', [])
+        graphs, objects = data.get('graphs', []), data.get('objects') or {}
         row.update({
             'readable': True,
             'graphs': [{'name': str(g.get('name', ''))[:60], 'nodes': g.get('stored_nodes', 0)} for g in graphs][:50],
             'graph_count': len(graphs),
             'composite_count': len(data.get('composite_graphs', [])),
-            'signal_count': data.get('signal_count', 0),
-            'structure_count': data.get('structure_count', 0),
-            'entity_count': len(data.get('entities', [])),
+            'signal_count': objects.get('signal_count', 0),
+            'structure_count': objects.get('structure_count', 0),
+            'entity_count': len(objects.get('entities', [])),
             'mount_count': len(data.get('mounts', [])),
         })
     audit, _ = run_plugin(plugin, python, 'audit', path)
@@ -360,7 +361,7 @@ def reviewed_digest(comments):
 
 
 # ---------- site ----------
-# 页头、页脚和配色跟插件网站一致，看起来是插件网站的「资产中心」一栏。中文在根目录，英文在 en/ 下。
+# 页头、页脚和配色跟插件网站一致，看起来是插件网站的「资产库」一栏。中文在根目录，英文在 en/ 下。
 
 CSS = '''
 :root{color-scheme:dark;--navy:#181D46;--night:linear-gradient(135deg,#102C5A 0%,#181D46 46%,#381F56 100%);--teal:#2CE0C2;--gold:#FFC341;--bg:light-dark(#ffffff,#0f1530);--ink:light-dark(#181D46,#eceef8);--mut:light-dark(#4f5478,#aab0cf);--line:light-dark(#e1e4f0,#2b3360);--soft:light-dark(#f4f5fb,#19203f);--acc:light-dark(#00806F,var(--teal))}
@@ -476,24 +477,24 @@ JS_BOOT = "<script>document.documentElement.classList.add('js');</script>"
 MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
 PLUGIN_GH = 'https://github.com/savormundane/miliastra-wonderland-plugin'
 
-# 页头的导航和插件网站完全一样，资产中心是其中一栏。插件网站改导航时，这里也要跟着改。
+# 页头的导航和插件网站完全一样，资产库是其中一栏。插件网站改导航时，这里也要跟着改。
 UI = {
     'zh': dict(
-        html_lang='zh-CN', dir='', brand='千星奇域开发插件', site='千星奇域资产中心',
+        html_lang='zh-CN', dir='', brand='千星奇域开发插件', site='千星奇域社区资产库',
         nav=[('install.html', '安装'), ('tutorials/', '教程'), ('glossary.html', '名词解释'), ('faq.html', '常见问题')],
-        hub='资产中心', home='首页', nav_label='主导航', crumbs_label='位置', switch='EN', switch_name='English', switch_lang='en',
+        hub='资产库', home='首页', nav_label='主导航', crumbs_label='位置', switch='EN', switch_name='English', switch_lang='en',
         menu='菜单',
-        footer='作品由开发者分享，版权归各自作者。下载即表示你会按作者同意的范围使用和修改。插件和资产中心都不是米哈游官方项目。',
-        f_hub=('资产中心', '全部作品', '分享作品', '源码'), f_plugin=('插件', '插件网站', '安装', '教程'),
+        footer='作品由开发者分享，版权归各自作者。下载即表示你会按作者同意的范围使用和修改。插件和资产库都不是米哈游官方项目。',
+        f_hub=('资产库', '全部作品', '分享作品', '源码'), f_plugin=('插件', '插件官网', '安装', '教程'),
         kinds={k: k for k in KINDS}),
     'en': dict(
-        html_lang='en', dir='en/', brand='Miliastra Wonderland<span class="bx"> Plugin</span>', site='Miliastra Wonderland Asset Hub',
+        html_lang='en', dir='en/', brand='Miliastra Wonderland<span class="bx"> Plugin</span>', site='Miliastra Wonderland Community Asset Library',
         nav=[('install.html', 'Install'), ('tutorials/', 'Tutorials'), ('glossary.html', 'Glossary'), ('faq.html', 'FAQ')],
-        hub='Asset Hub', home='Home', nav_label='Main', crumbs_label='Breadcrumb', switch='中文', switch_name='简体中文', switch_lang='zh-CN',
+        hub='Asset Library', home='Home', nav_label='Main', crumbs_label='Breadcrumb', switch='中文', switch_name='简体中文', switch_lang='zh-CN',
         menu='Menu',
         footer='Works are shared by their developers, who keep the copyright. By downloading, you agree to use and modify them '
-               'only as the author allows. Neither the plugin nor the Asset Hub is an official HoYoverse project.',
-        f_hub=('Asset Hub', 'All works', 'Share your work', 'Source'), f_plugin=('Plugin', 'Plugin site', 'Install', 'Tutorials'),
+               'only as the author allows. Neither the plugin nor the Asset Library is an official HoYoverse project.',
+        f_hub=('Asset Library', 'All works', 'Share your work', 'Source'), f_plugin=('Plugin', 'Plugin website', 'Install', 'Tutorials'),
         kinds=dict(zip(KINDS, ('GIL level', 'GIA node graph or resource')))),
 }
 
@@ -548,14 +549,14 @@ T = {
         note='「自动检查通过」只说明插件读得出文件、结构正常，没有在千星里试玩过。使用前请在编辑器里确认。',
         sha='SHA-256：', issue='有问题可以到<a href="{}">原始分享帖</a>留言。', shot='{} 截图 {}',
         all='全部 {}', empty='还没有作品。第一个分享的人会出现在这里。',
-        index_title='千星奇域资产中心',
+        index_title='千星奇域社区资产库',
         index_lead='开发者分享的关卡、资产和节点图（GIL、GIA文件）。下载后导入千星编辑器，或者交给装了插件的 AI 参考和改造。',
         index_desc='千星奇域开发者分享的关卡、资产和节点图，可以下载导入编辑器，或交给 AI 参考。', share_btn='分享 GIL、GIA', share_sub='帮插件改进，也帮其他创作者',
         share_h1='分享你的作品', share_title='分享作品',
-        share_lead='分享的作品会公开在资产中心，其他开发者可以下载、使用和修改。分享需要一个 GitHub 账号。',
-        share_desc='把你的千星奇域关卡、资产和节点图（GIL、GIA文件）分享到资产中心。',
+        share_lead='分享的作品会公开在资产库，其他开发者可以下载、使用和修改。分享需要一个 GitHub 账号。',
+        share_desc='把你的千星奇域关卡、资产和节点图（GIL、GIA文件）分享到资产库。',
         share_steps=('在下面填好信息，点「去上传」，会打开 GitHub 的分享表单并自动填好。',
-                     '把 GIL 或 GIA 打成 .zip，拖进表单，提交。GitHub 只收压缩包，上架后资产中心会直接放出 .gil、.gia。',
+                     '把 GIL 或 GIA 打成 .zip，拖进表单，提交。GitHub 只收压缩包，上架后资产库会直接放出 .gil、.gia。',
                      '提交后会自动检查文件，维护者看过后就会上架。上架前可以随时编辑或关闭。'),
         steps_title='三步分享：', form_note='',
         f_name='作品名称', f_kind='类型', f_version='千星版本', f_version_hint='例如 7.2', f_desc='简介',
@@ -564,7 +565,7 @@ T = {
         direct='也可以直接<a href="{}">打开分享表单</a>。不想公开、只想帮插件改进的分享方式还在准备中。',
         official_h2='原神官方关卡模板', community_h2='社区作品', official_chip='官方',
         official_author='原神官方', official_desc='原神官方关卡模板「{}」。',
-        rights='版权归米哈游，千星奇域开发插件和资产中心不拥有版权。'),
+        rights='版权归米哈游，千星奇域开发插件和资产库不拥有版权。'),
     'en': dict(
         checked='Passed automatic check', game_version='Wonderland {}', published='Published {}', download='Download {} ({})', extras='Also included: ',
         unreadable='The plugin cannot read this file yet, so it was not checked', usage='Usage', how='How to use it',
@@ -573,13 +574,13 @@ T = {
         note='"Passed automatic check" only means the plugin can read the file and its structure looks right. Nobody has played it in the game. Check it in the editor before you use it.',
         sha='SHA-256: ', issue='Questions or problems? Comment on the <a href="{}">original share post</a>.', shot='{} screenshot {}',
         all='All {}', empty='Nothing here yet. The first person to share will show up here.',
-        index_title='Miliastra Wonderland Asset Hub',
+        index_title='Miliastra Wonderland Community Asset Library',
         index_lead='Levels, assets and node graphs (GIL and GIA files) shared by developers. Download them into the Miliastra Wonderland editor, or give them to an AI with the plugin to learn from and adapt.',
         index_desc='Levels, assets and node graphs shared by Miliastra Wonderland developers. Import them into the editor or give them to an AI as a reference.',
         share_btn='Share GIL / GIA', share_sub='Help improve the plugin and other creators',
         share_h1='Share your work', share_title='Share your work',
-        share_lead='Shared works are public on the Asset Hub, and other developers can download, use and modify them. You need a GitHub account to share.',
-        share_desc='Share your Miliastra Wonderland levels, assets and node graphs (GIL and GIA files) on the Asset Hub.',
+        share_lead='Shared works are public in the Asset Library, and other developers can download, use and modify them. You need a GitHub account to share.',
+        share_desc='Share your Miliastra Wonderland levels, assets and node graphs (GIL and GIA files) to the Asset Library.',
         share_steps=('Fill in the details below and select "Go to upload". The GitHub share form opens with your details filled in.',
                      'Zip your GIL or GIA file, drag the .zip into the form and submit it. GitHub only takes archives; once published, the hub serves the .gil or .gia file itself.',
                      'The files are checked automatically, and a maintainer publishes your work after a look. You can edit or close your post at any time before then.'),
@@ -590,7 +591,7 @@ T = {
         direct='You can also <a href="{}">open the share form</a> directly. A private way to share, only to help improve the plugin, is still in the works.',
         official_h2='Official Genshin Impact level templates', community_h2='Community works', official_chip='Official',
         official_author='Genshin Impact (official)', official_desc='The official Genshin Impact level template "{}".',
-        rights='Copyright HoYoverse. Neither the Miliastra Wonderland plugin nor the Asset Hub holds any rights.'),
+        rights='Copyright HoYoverse. Neither the Miliastra Wonderland plugin nor the Asset Library holds any rights.'),
 }
 
 

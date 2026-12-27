@@ -112,7 +112,7 @@ class HubTests(unittest.TestCase):
         (fake / 'scripts').mkdir(parents=True)
         (fake / 'scripts/qianxing.py').write_text(
             'import json, sys\n'
-            'if sys.argv[2] == "inspect":\n'
+            'if sys.argv[1] == "inspect":\n'
             '    print(json.dumps({"graphs": [{"name": "主逻辑", "stored_nodes": 5}]}))\n'
             'elif open(sys.argv[3], "rb").read() == b"broken":\n'
             '    print("Traceback: boom", file=sys.stderr); sys.exit(2)\n'

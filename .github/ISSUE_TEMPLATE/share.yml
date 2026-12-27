@@ -1,12 +1,12 @@
 name: 分享作品
-description: 把千星奇域的关卡、资产和节点图公开分享到资产中心
+description: 把千星奇域的关卡、资产和节点图公开分享到资产库
 title: "分享："
 labels: ["分享"]
 body:
   - type: markdown
     attributes:
       value: |
-        分享的作品会**公开**在资产中心，其他开发者可以下载、使用和修改。提交后会自动检查文件，维护者看过后上架。上架前可以随时编辑或关闭这个 Issue。
+        分享的作品会**公开**在资产库，其他开发者可以下载、使用和修改。提交后会自动检查文件，维护者看过后上架。上架前可以随时编辑或关闭这个 Issue。
   - type: input
     id: name
     attributes:
@@ -50,14 +50,14 @@ body:
     id: file
     attributes:
       label: 文件
-      description: 把 .gil 或 .gia 打包成一个 .zip，拖进这里。GitHub 的 Issue 不收 .gil、.gia 附件，所以要先打包；上架后资产中心会直接放出 .gil、.gia。压缩包里也可以放说明文字或图片。
+      description: 把 .gil 或 .gia 打包成一个 .zip，拖进这里。GitHub 的 Issue 不收 .gil、.gia 附件，所以要先打包；上架后资产库会直接放出 .gil、.gia。压缩包里也可以放说明文字或图片。
     validations:
       required: true
   - type: textarea
     id: screenshots
     attributes:
       label: 截图
-      description: 可选，最多 4 张编辑器或游戏内截图，会显示在资产中心。
+      description: 可选，最多 4 张编辑器或游戏内截图，会显示在资产库。
   - type: checkboxes
     id: confirm
     attributes:

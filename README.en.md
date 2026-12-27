@@ -1,6 +1,6 @@
-# Miliastra Wonderland Asset Hub
+# Miliastra Wonderland Community Asset Library
 
-Miliastra Wonderland levels, assets and node graphs (GIL and GIA files) shared by developers. Browse and download: [Asset Hub](https://savormundane.github.io/miliastra-wonderland-hub/en/) · [简体中文](README.md)
+Miliastra Wonderland levels, assets and node graphs (GIL and GIA files) shared by developers. Browse and download: [Asset Library](https://savormundane.github.io/miliastra-wonderland-hub/en/) · [简体中文](README.md)
 
 ## Share your work
 
@@ -10,7 +10,7 @@ Shared works are **public**: other developers can download, use and modify them.
 
 ## Official templates
 
-The hub has a separate section with 19 official Genshin Impact level templates, stored in `assets/official-<number>/`. Copyright HoYoverse. Neither the Miliastra Wonderland plugin nor the Asset Hub holds any rights. A maintainer adds them directly instead of through the share process below, and they get the same automatic check from the plugin.
+The library has a separate section with 19 official Genshin Impact level templates, stored in `assets/official-<number>/`. Copyright HoYoverse. Neither the Miliastra Wonderland plugin nor the Asset Library holds any rights. A maintainer adds them directly instead of through the share process below, and they get the same automatic check from the plugin.
 
 ## How a work gets published
 
@@ -40,4 +40,4 @@ Every published `.gil` and `.gia` file sits directly under `assets/<number>/` in
 - `tools/test_hub.py`: offline tests. They need the plugin source: `HUB_PLUGIN=<plugin folder> python -B tools/test_hub.py`.
 - The check and prepare jobs can only read. The job that can write only commits files that are already prepared and never runs shared content.
 
-The Asset Hub is not an official HoYoverse project.
+The Community Asset Library is not an official HoYoverse project.

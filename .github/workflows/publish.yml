@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: savormundane/miliastra-wonderland-plugin
+          repository: jinruion/miliastra-wonderland-plugin
           ref: main
           path: plugin
           persist-credentials: false
@@ -87,7 +87,7 @@ jobs:
           git add "assets/$NUMBER"
           git commit -m "上架 #$NUMBER" > /dev/null
           git push
-          printf '已上架，网站更新后可以在这里看到：https://savormundane.github.io/miliastra-wonderland-hub/item/%s.html\n\n想更新作品，重新开一个分享帖就好。\n' "$NUMBER" > done.md
+          printf '已上架，网站更新后可以在这里看到：https://jinruion.github.io/miliastra-wonderland-hub/item/%s.html\n\n想更新作品，重新开一个分享帖就好。\n' "$NUMBER" > done.md
           gh api "repos/$REPO/issues/$NUMBER/comments" -F body=@done.md > /dev/null
           jq -n '{labels: ["分享", "已上架"]}' | gh api -X PUT "repos/$REPO/issues/$NUMBER/labels" --input - > /dev/null
           gh api -X PATCH "repos/$REPO/issues/$NUMBER" -f state=closed -f state_reason=completed > /dev/null

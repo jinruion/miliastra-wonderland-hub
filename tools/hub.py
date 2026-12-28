@@ -19,9 +19,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = 'savormundane/miliastra-wonderland-hub'
-PLUGIN_SITE = 'https://savormundane.github.io/miliastra-wonderland-plugin/'
-HUB_SITE = 'https://savormundane.github.io/miliastra-wonderland-hub/'
+REPO = 'jinruion/miliastra-wonderland-hub'
+PLUGIN_SITE = 'https://jinruion.github.io/miliastra-wonderland-plugin/'
+HUB_SITE = 'https://jinruion.github.io/miliastra-wonderland-hub/'
 FORM = f'https://github.com/{REPO}/issues/new?template=share.yml'
 
 KINDS = ('GIL 关卡', 'GIA 节点图或资源')
@@ -475,7 +475,7 @@ JS = '''
 # 页面绘制前标记脚本可用，手机菜单按钮据此显示。
 JS_BOOT = "<script>document.documentElement.classList.add('js');</script>"
 MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
-PLUGIN_GH = 'https://github.com/savormundane/miliastra-wonderland-plugin'
+PLUGIN_GH = 'https://github.com/jinruion/miliastra-wonderland-plugin'
 
 # 页头的导航和插件网站完全一样，资产库是其中一栏。插件网站改导航时，这里也要跟着改。
 UI = {

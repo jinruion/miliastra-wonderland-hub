@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: savormundane/miliastra-wonderland-plugin
+          repository: jinruion/miliastra-wonderland-plugin
           ref: main
           path: plugin
           persist-credentials: false
